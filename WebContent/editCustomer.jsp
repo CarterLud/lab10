@@ -2,56 +2,15 @@
 <%@ page import="java.util.HashMap, java.util.Map" %>
 <%@ include file="auth.jsp"%>
 <%@ include file="jdbc.jsp" %>
+<%@ include file="profileFields.jsp" %>
 <%!
-	// One editable column of the customer table
-	static class Field {
-		final String section, col, label, autocomplete, type;
-		final int max;              // from the customer table DDL
-		final boolean required;
-		final boolean wide;         // spans both columns of the form
-
-		Field(String section, String col, String label, int max, boolean required, boolean wide, String autocomplete) {
-			this.section = section;
-			this.col = col;
-			this.label = label;
-			this.max = max;
-			this.required = required;
-			this.wide = wide;
-			this.autocomplete = autocomplete;
-			this.type = col.equals("email") ? "email" : col.equals("phonenum") ? "tel" : "text";
-		}
-	}
-
-	// userid is not editable because it is the login name stored in the session.
-	// The column names here are fixed constants, so it is safe to build the UPDATE statement from them;
-	// every value is still sent through PreparedStatement parameters.
-	static final Field[] EDIT_FIELDS = {
-		//        section     column        label               max  required wide   autocomplete
-		new Field("personal", "firstName",  "First name",       40,  true,    false, "given-name"),
-		new Field("personal", "lastName",   "Last name",        40,  true,    false, "family-name"),
-		new Field("contact",  "email",      "Email",            50,  true,    false, "email"),
-		new Field("contact",  "phonenum",   "Phone",            20,  false,   false, "tel"),
-		new Field("address",  "address",    "Street address",   50,  false,   true,  "street-address"),
-		new Field("address",  "city",       "City",             40,  false,   false, "address-level2"),
-		new Field("address",  "state",      "State / Province", 20,  false,   false, "address-level1"),
-		new Field("address",  "postalCode", "Postal code",      20,  false,   false, "postal-code"),
-		new Field("address",  "country",    "Country",          40,  false,   false, "country-name"),
+	// Changing the password is optional: leave all three blank to keep the current one
+	static final Field[] PASSWORD_FIELDS = {
+		new Field("password", "currentPassword", "Current password",     PASSWORD_MAX, false, true,  "current-password").password(),
+		new Field("password", "newPassword",     "New password",         PASSWORD_MAX, false, false, "new-password").password()
+				.hint(PASSWORD_MIN + " to " + PASSWORD_MAX + " characters"),
+		new Field("password", "confirmPassword", "Confirm new password", PASSWORD_MAX, false, false, "new-password").password(),
 	};
-
-	// {key, heading, description} for each group of fields, in display order
-	static final String[][] SECTIONS = {
-		{"personal", "Personal details", "How we address you on orders and receipts."},
-		{"contact",  "Contact",          "We'll use these to reach you about your orders."},
-		{"address",  "Shipping address", "Where your groceries get delivered."},
-	};
-
-	static final int PASSWORD_MIN = 6;
-	static final int PASSWORD_MAX = 30;   // customer.password is VARCHAR(30)
-
-	static String param(HttpServletRequest request, String name) {
-		String v = request.getParameter(name);
-		return v == null ? "" : v;
-	}
 %>
 <%
 	if (!authenticated) return;   // auth.jsp has already redirected to the login page
@@ -65,39 +24,18 @@
 	boolean found = true;
 
 	if ("POST".equalsIgnoreCase(request.getMethod())) {
-		// 1. Read and validate the submitted values
-		for (Field f : EDIT_FIELDS) {
-			String v = param(request, f.col).trim();
-			values.put(f.col, v);
+		// 1. Read and validate the submitted values (profileFields.jsp)
+		readProfileFields(request, values, errors);
 
-			if (v.isEmpty()) {
-				if (f.required) errors.put(f.col, f.label + " is required.");
-			} else if (v.length() > f.max) {
-				errors.put(f.col, f.label + " must be at most " + f.max + " characters.");
-			}
-		}
-
-		String email = values.get("email");
-		if (!errors.containsKey("email") && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
-			errors.put("email", "Enter a valid email address, like name@example.com.");
-
-		String phone = values.get("phonenum");
-		if (!errors.containsKey("phonenum") && !phone.isEmpty() && !phone.matches("[0-9+()\\-. ]+"))
-			errors.put("phonenum", "Phone may only contain digits, spaces and + ( ) - .");
-
-		// Optional password change (passwords are not trimmed and never echoed back into the form)
+		// Optional password change
 		String currentPassword = param(request, "currentPassword");
 		String newPassword = param(request, "newPassword");
-		String confirmPassword = param(request, "confirmPassword");
-		boolean changePassword = !newPassword.isEmpty() || !confirmPassword.isEmpty();
+		boolean changePassword = !newPassword.isEmpty() || !param(request, "confirmPassword").isEmpty();
 
 		if (changePassword) {
 			if (currentPassword.isEmpty())
 				errors.put("currentPassword", "Enter your current password to change it.");
-			if (newPassword.length() < PASSWORD_MIN || newPassword.length() > PASSWORD_MAX)
-				errors.put("newPassword", "New password must be " + PASSWORD_MIN + " to " + PASSWORD_MAX + " characters.");
-			else if (!newPassword.equals(confirmPassword))
-				errors.put("confirmPassword", "Passwords do not match.");
+			checkNewPassword(request, errors);
 		}
 
 		// 2. Save the changes if everything is valid
@@ -116,21 +54,14 @@
 
 				if (passwordOk) {
 					StringBuilder sql = new StringBuilder("UPDATE customer SET ");
-					for (int i = 0; i < EDIT_FIELDS.length; i++)
-						sql.append(i == 0 ? "" : ", ").append(EDIT_FIELDS[i].col).append(" = ?");
+					for (int i = 0; i < PROFILE_FIELDS.length; i++)
+						sql.append(i == 0 ? "" : ", ").append(PROFILE_FIELDS[i].name).append(" = ?");
 					if (changePassword)
 						sql.append(", password = ?");
 					sql.append(" WHERE userid = ?");
 
 					PreparedStatement update = conn.prepareStatement(sql.toString());
-					int p = 1;
-					for (Field f : EDIT_FIELDS) {
-						String v = values.get(f.col);
-						if (v.isEmpty())
-							update.setNull(p++, Types.VARCHAR);   // store blank optional fields as NULL
-						else
-							update.setString(p++, v);
-					}
+					int p = setProfileParams(update, 1, values);   // blank optional fields are stored as NULL
 					if (changePassword)
 						update.setString(p++, newPassword);
 					update.setString(p, userName);
@@ -158,9 +89,9 @@
 			ps.setString(1, userName);
 			ResultSet rs = ps.executeQuery();
 			if (rs.next()) {
-				for (Field f : EDIT_FIELDS) {
-					String v = rs.getString(f.col);
-					values.put(f.col, v == null ? "" : v);
+				for (Field f : PROFILE_FIELDS) {
+					String v = rs.getString(f.name);
+					values.put(f.name, v == null ? "" : v);
 				}
 			} else {
 				found = false;
@@ -170,13 +101,6 @@
 			found = false;
 		}
 	}
-
-	// {name, label, autocomplete, hint} for the password fields
-	String[][] pwFields = {
-		{"currentPassword", "Current password",     "current-password", null},
-		{"newPassword",     "New password",         "new-password",     PASSWORD_MIN + " to " + PASSWORD_MAX + " characters"},
-		{"confirmPassword", "Confirm new password", "new-password",     null},
-	};
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -192,7 +116,7 @@
 	<div class="page-head">
 		<div class="crumbs"><a href="customer.jsp">My account</a> &rsaquo; Edit profile</div>
 		<h1>Edit profile</h1>
-		<p class="lede">Keep your contact and shipping details up to date.</p>
+		<p class="lede">Keep your contact and shipping details up to date. Fields marked <span class="req">*</span> are required.</p>
 	</div>
 
 <% if (formError != null) { %>
@@ -218,7 +142,7 @@
 	<% } %>
 
 	<form class="card" method="post" action="editCustomer.jsp">
-<%	for (String[] s : SECTIONS) { %>
+<%	for (String[] s : PROFILE_SECTIONS) { %>
 		<section class="form-section">
 			<div class="form-section-intro">
 				<h2><%= s[1] %></h2>
@@ -227,22 +151,16 @@
 			<div class="fields">
 <%		if (s[0].equals("personal")) { %>
 				<div class="field wide">
-					<label for="userid">User id</label>
+					<label for="userid">Username</label>
 					<input type="text" id="userid" value="<%= esc(userName) %>" disabled>
-					<div class="field-hint">Your login name can't be changed.</div>
+					<div class="field-hint">Your username can't be changed.</div>
 				</div>
 <%		}
-		for (Field f : EDIT_FIELDS) {
-			if (!f.section.equals(s[0])) continue;
-			String err = errors.get(f.col); %>
-				<div class="field<%= f.wide ? " wide" : "" %><%= err != null ? " has-error" : "" %>">
-					<label for="<%= f.col %>"><%= f.label %><% if (f.required) { %> <span class="req" aria-hidden="true">*</span><% } %></label>
-					<input type="<%= f.type %>" id="<%= f.col %>" name="<%= f.col %>"
-						value="<%= esc(values.get(f.col)) %>" maxlength="<%= f.max %>" autocomplete="<%= f.autocomplete %>"
-						<%= f.required ? "required" : "" %> <%= err != null ? "aria-invalid=\"true\" aria-describedby=\"" + f.col + "-error\"" : "" %>>
-					<% if (err != null) { %><div class="field-error" id="<%= f.col %>-error"><%= esc(err) %></div><% } %>
-				</div>
-<%		} %>
+		for (Field f : PROFILE_FIELDS) {
+			if (f.section.equals(s[0])) { %>
+				<%= fieldHtml(f, values.get(f.name), errors.get(f.name)) %>
+<%			}
+		} %>
 			</div>
 		</section>
 <%	} %>
@@ -253,16 +171,8 @@
 				<p>Leave these blank to keep your current password.</p>
 			</div>
 			<div class="fields">
-<%	for (String[] f : pwFields) {
-		String err = errors.get(f[0]);
-		boolean wide = f[0].equals("currentPassword"); %>
-				<div class="field<%= wide ? " wide" : "" %><%= err != null ? " has-error" : "" %>">
-					<label for="<%= f[0] %>"><%= f[1] %></label>
-					<input type="password" id="<%= f[0] %>" name="<%= f[0] %>" maxlength="<%= PASSWORD_MAX %>" autocomplete="<%= f[2] %>"
-						<%= err != null ? "aria-invalid=\"true\" aria-describedby=\"" + f[0] + "-error\"" : "" %>>
-					<% if (err != null) { %><div class="field-error" id="<%= f[0] %>-error"><%= esc(err) %></div>
-					<% } else if (f[3] != null) { %><div class="field-hint"><%= f[3] %></div><% } %>
-				</div>
+<%	for (Field f : PASSWORD_FIELDS) { %>
+				<%= fieldHtml(f, null, errors.get(f.name)) %>
 <%	} %>
 			</div>
 		</section>
@@ -272,6 +182,7 @@
 			<button type="submit" class="btn btn-primary">Save changes</button>
 		</div>
 	</form>
+	<%@ include file="passwordMatch.jsp" %>
 <% } %>
 </main>
 

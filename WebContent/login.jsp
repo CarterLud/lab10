@@ -36,6 +36,8 @@
 			</div>
 			<button class="btn btn-primary btn-block" type="submit" name="Submit2" value="Log In"><%= icon("login") %>Log in</button>
 		</form>
+
+		<p class="auth-switch">New to Group 42 Grocery? <a href="register.jsp">Create an account</a></p>
 	</div>
 </main>
 

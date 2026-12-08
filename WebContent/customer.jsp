@@ -188,7 +188,7 @@
 				<dl class="details">
 					<dt>Email</dt>       <dd><%= orBlank(email) %></dd>
 					<dt>Phone</dt>       <dd><%= orBlank(phoneNum) %></dd>
-					<dt>User id</dt>     <dd><%= esc(userId) %></dd>
+					<dt>Username</dt>    <dd><%= esc(userId) %></dd>
 					<dt>Customer id</dt> <dd><%= customerId %></dd>
 				</dl>
 			</div>

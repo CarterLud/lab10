@@ -37,6 +37,7 @@
 			<span class="signed-in">Signed in as <strong><%= esc(navUser) %></strong></span>
 			<a class="btn btn-ghost btn-sm" href="logout.jsp">Log out</a>
 <%	} else { %>
+			<a class="btn btn-ghost btn-sm" href="register.jsp">Sign up</a>
 			<a class="btn btn-primary btn-sm" href="login.jsp">Log in</a>
 <%	} %>
 		</div>
