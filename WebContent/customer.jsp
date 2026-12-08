@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.ArrayList, java.util.List, java.util.Locale" %>
-<%@ page import="java.text.NumberFormat, java.text.SimpleDateFormat, java.net.URLEncoder" %>
+<%@ page import="java.text.NumberFormat, java.text.SimpleDateFormat" %>
 <%@ include file="auth.jsp"%>
 <%@ include file="jdbc.jsp" %>
 <%!
@@ -10,7 +10,6 @@
 		String productName;
 		String category;
 		String imageUrl;
-		double currentPrice;      // today's price, used for the "Buy again" link
 		int totalQty;             // total units ordered across all of the customer's orders
 		int numOrders;            // number of separate orders that included this product
 		double totalSpent;        // sum of quantity * price paid
@@ -102,7 +101,6 @@
 				t.productName  = topRs.getString("productName");
 				t.category     = topRs.getString("categoryName");
 				t.imageUrl     = topRs.getString("productImageURL");
-				t.currentPrice = topRs.getDouble("productPrice");
 				t.totalQty     = topRs.getInt("totalQty");
 				t.numOrders    = topRs.getInt("numOrders");
 				t.totalSpent   = topRs.getDouble("totalSpent");
@@ -232,9 +230,7 @@
 			for (TopItem t : topItems) {
 				rank++;
 				long barPct = Math.max(4, Math.round(100.0 * t.totalQty / maxQty));
-				String cartLink = "addcart.jsp?id=" + t.productId
-						+ "&name=" + URLEncoder.encode(t.productName, "UTF-8")
-						+ "&price=" + t.currentPrice;
+				String cartLink = "addcart.jsp?id=" + t.productId;
 		%>
 			<li class="top-item">
 				<span class="rank rank-<%= rank %>"><%= rank %></span>

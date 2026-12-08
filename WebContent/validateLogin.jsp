@@ -1,5 +1,6 @@
 <%@ page language="java" import="java.io.*,java.sql.*"%>
 <%@ include file="jdbc.jsp" %>
+<%@ include file="util.jsp" %>
 <%
 	String authenticatedUser = null;
 	session = request.getSession(true);
@@ -12,7 +13,15 @@
 	{	System.err.println(e); }
 
 	if(authenticatedUser != null)
-	{	// Successful login: go back to the page that asked for a login (set by auth.jsp), or the main page
+	{	// Bring back the customer's saved cart, with anything added before logging in put into it (util.jsp)
+		try (Connection conn = openConnection())
+		{
+			restoreSavedCart(conn, session, authenticatedUser);
+		}
+		catch (SQLException e)
+		{	System.err.println("Could not load the saved cart of " + authenticatedUser + ": " + e); }   // keep the session's cart
+
+		// Successful login: go back to the page that asked for a login (set by auth.jsp), or the main page
 		String returnTo = (String) session.getAttribute("loginRedirect");
 		session.removeAttribute("loginRedirect");
 		response.sendRedirect(returnTo != null ? returnTo : "index.jsp");

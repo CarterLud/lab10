@@ -1,4 +1,3 @@
-<%@ page import="java.net.URLEncoder" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="jdbc.jsp" %>
 <%
@@ -54,8 +53,7 @@
 		<a class="btn btn-primary" href="listprod.jsp">Continue shopping</a>
 	</div>
 <% } else {
-	String encodedName = URLEncoder.encode(productName, "UTF-8");
-	String cartLink = "addcart.jsp?id=" + productId + "&name=" + encodedName + "&price=" + productPrice; %>
+	String cartLink = "addcart.jsp?id=" + productId; %>
 	<div class="page-head">
 		<div class="crumbs">
 			<a href="listprod.jsp">Shop</a>

@@ -1,4 +1,4 @@
-<%@ page import="java.sql.*, java.math.BigDecimal, java.net.URLEncoder, java.util.ArrayList, java.util.List" %>
+<%@ page import="java.sql.*, java.math.BigDecimal, java.util.ArrayList, java.util.List" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%!
 	// One product card on the page
@@ -176,7 +176,7 @@
 <% } else { %>
 	<div class="product-grid">
 	<% for (ProductCard p : products) {
-		String cartLink = "addcart.jsp?id=" + p.id + "&name=" + URLEncoder.encode(p.name, "UTF-8") + "&price=" + p.price; %>
+		String cartLink = "addcart.jsp?id=" + p.id; %>
 		<article class="card product-card">
 			<a class="product-media-link" href="product.jsp?id=<%= p.id %>" tabindex="-1">
 				<%= productImage(p.imageUrl, p.name, p.category, "product-media") %>

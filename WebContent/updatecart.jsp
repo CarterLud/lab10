@@ -1,13 +1,12 @@
 <%@ page import="java.util.HashMap" %>
 <%@ page import="java.util.ArrayList" %>
 <%@ include file="util.jsp" %>
+<%@ include file="jdbc.jsp" %>
 <%
 // Change how many of a product are in the cart. The cart page calls this in the background with
 // POST id=...&quantity=...; a quantity of 0 removes the product. Replies with JSON:
 //   {"count": items in cart, "total": "$...", "quantity": the product's quantity now, "subtotal": "$..."}
 // Any other request changes nothing and just reports the cart (count and total).
-
-final int MAX_QUANTITY = 999;
 
 @SuppressWarnings({"unchecked"})
 HashMap<String, ArrayList<Object>> productList = (HashMap<String, ArrayList<Object>>) session.getAttribute("productList");
@@ -24,11 +23,23 @@ if ("POST".equals(request.getMethod()) && id != null) {
 
 	// Products are stored as {id, name, price, quantity}, as addcart.jsp adds them
 	if (productList != null && productList.containsKey(id)) {
+		String price = String.valueOf(productList.get(id).get(2));
+		quantity = Math.min(quantity, MAX_CART_QUANTITY);
 		if (quantity <= 0)
 			productList.remove(id);
 		else
-			productList.get(id).set(3, Integer.valueOf(Math.min(quantity, MAX_QUANTITY)));
+			productList.get(id).set(3, Integer.valueOf(quantity));
 		session.setAttribute("productList", productList);
+
+		// A logged-in customer's cart is also saved in the database, so it is kept between sessions (util.jsp)
+		String cartOwner = (String) session.getAttribute("authenticatedUser");
+		if (cartOwner != null) {
+			try (Connection conn = openConnection()) {
+				setSavedCartQuantity(conn, cartOwner, id, quantity, price);
+			} catch (SQLException e) {
+				System.err.println("Could not save the cart of " + cartOwner + ": " + e);   // it still works for this session
+			}
+		}
 	}
 }
 

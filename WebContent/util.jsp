@@ -148,4 +148,117 @@
 		for (CartLine line : cartLines(session)) total += line.subtotal();
 		return total;
 	}
+
+	// ---------- Saved carts (incart table) ----------
+	// A logged-in customer's cart is also saved in the incart table, so it is still there after they log out
+	// or their session ends. The session's "productList" stays the working copy that pages read:
+	// addcart.jsp and updatecart.jsp save each change, validateLogin.jsp loads the saved cart at login,
+	// and order.jsp empties it once the order is placed. Customers are found by their login (userid).
+
+	static final int MAX_CART_QUANTITY = 999;
+
+	// Add quantity of a product to the customer's saved cart; price is only kept if the product is new to it.
+	static void addToSavedCart(java.sql.Connection conn, String userid, String productId, int quantity, String price)
+			throws java.sql.SQLException {
+		mergeSavedCartLine(conn, userid, productId, quantity, price,
+				"CASE WHEN t.quantity + s.quantity > " + MAX_CART_QUANTITY + " THEN " + MAX_CART_QUANTITY
+				+ " ELSE t.quantity + s.quantity END");
+	}
+
+	// Set how many of a product are in the customer's saved cart; 0 or less takes it out.
+	static void setSavedCartQuantity(java.sql.Connection conn, String userid, String productId, int quantity, String price)
+			throws java.sql.SQLException {
+		if (quantity > 0) {
+			mergeSavedCartLine(conn, userid, productId, quantity, price, "s.quantity");
+			return;
+		}
+		int id;
+		try { id = Integer.parseInt(productId.trim()); } catch (NumberFormatException | NullPointerException e) { return; }
+		try (java.sql.PreparedStatement ps = conn.prepareStatement(
+				"DELETE FROM incart WHERE productId = ? AND customerId IN (SELECT customerId FROM customer WHERE userid = ?)")) {
+			ps.setInt(1, id);
+			ps.setString(2, userid);
+			ps.executeUpdate();
+		}
+	}
+
+	// Insert the product into the saved cart, or set its quantity to newQuantity (SQL using t, the saved
+	// row, and s, the one sent) if it is already there. MERGE ... HOLDLOCK does this in one step, so two
+	// requests at once can't both insert. A product id or price that isn't a number can't be a product: skipped.
+	private static void mergeSavedCartLine(java.sql.Connection conn, String userid, String productId, int quantity,
+			String price, String newQuantity) throws java.sql.SQLException {
+		int id;
+		java.math.BigDecimal unitPrice;
+		try {
+			id = Integer.parseInt(productId.trim());
+			unitPrice = new java.math.BigDecimal(price.trim());
+		} catch (NumberFormatException | NullPointerException e) {
+			return;
+		}
+		String sql = "MERGE incart WITH (HOLDLOCK) AS t "
+				+ "USING (SELECT customerId, ? AS productId, ? AS quantity, ? AS price FROM customer WHERE userid = ?) AS s "
+				+ "ON t.customerId = s.customerId AND t.productId = s.productId "
+				+ "WHEN MATCHED THEN UPDATE SET quantity = " + newQuantity + " "
+				+ "WHEN NOT MATCHED THEN INSERT (customerId, productId, quantity, price) "
+				+ "VALUES (s.customerId, s.productId, s.quantity, s.price);";
+		try (java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, id);
+			ps.setInt(2, Math.min(quantity, MAX_CART_QUANTITY));
+			ps.setBigDecimal(3, unitPrice);
+			ps.setString(4, userid);
+			ps.executeUpdate();
+		}
+	}
+
+	// The customer's saved cart, in the session's "productList" form: product id -> {id, name, price, quantity}
+	static java.util.HashMap<String, java.util.ArrayList<Object>> loadSavedCart(java.sql.Connection conn, String userid)
+			throws java.sql.SQLException {
+		java.util.HashMap<String, java.util.ArrayList<Object>> cart = new java.util.HashMap<>();
+		try (java.sql.PreparedStatement ps = conn.prepareStatement(
+				"SELECT ic.productId, p.productName, ic.price, ic.quantity FROM incart ic "
+				+ "JOIN customer c ON c.customerId = ic.customerId JOIN product p ON p.productId = ic.productId "
+				+ "WHERE c.userid = ?")) {
+			ps.setString(1, userid);
+			try (java.sql.ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					java.util.ArrayList<Object> product = new java.util.ArrayList<>();
+					String id = String.valueOf(rs.getInt("productId"));
+					product.add(id);
+					product.add(rs.getString("productName"));
+					product.add(rs.getBigDecimal("price").toPlainString());
+					product.add(Integer.valueOf(rs.getInt("quantity")));
+					cart.put(id, product);
+				}
+			}
+		}
+		return cart;
+	}
+
+	// At login: add what was put in the cart before logging in to the customer's saved cart, then make the
+	// saved cart the session's cart. All or nothing, so a failure can't leave products added twice.
+	static void restoreSavedCart(java.sql.Connection conn, javax.servlet.http.HttpSession session, String userid)
+			throws java.sql.SQLException {
+		boolean autoCommit = conn.getAutoCommit();
+		conn.setAutoCommit(false);
+		try {
+			for (CartLine line : cartLines(session))
+				addToSavedCart(conn, userid, line.id, line.qty, String.valueOf(line.price));
+			java.util.HashMap<String, java.util.ArrayList<Object>> cart = loadSavedCart(conn, userid);
+			conn.commit();
+			session.setAttribute("productList", cart);
+		} catch (java.sql.SQLException e) {
+			conn.rollback();
+			throw e;
+		} finally {
+			conn.setAutoCommit(autoCommit);
+		}
+	}
+
+	static void clearSavedCart(java.sql.Connection conn, String userid) throws java.sql.SQLException {
+		try (java.sql.PreparedStatement ps = conn.prepareStatement(
+				"DELETE FROM incart WHERE customerId IN (SELECT customerId FROM customer WHERE userid = ?)")) {
+			ps.setString(1, userid);
+			ps.executeUpdate();
+		}
+	}
 %>

@@ -89,16 +89,17 @@ CREATE TABLE orderproduct (
         ON UPDATE CASCADE ON DELETE NO ACTION
 );
 
+-- Each customer's saved shopping cart, so it is kept between sessions (see util.jsp)
 CREATE TABLE incart (
-    orderId             INT,
+    customerId          INT,
     productId           INT,
     quantity            INT,
-    price               DECIMAL(10,2),  
-    PRIMARY KEY (orderId, productId),
-    FOREIGN KEY (orderId) REFERENCES ordersummary(orderId)
-        ON UPDATE CASCADE ON DELETE NO ACTION,
+    price               DECIMAL(10,2),
+    PRIMARY KEY (customerId, productId),
+    FOREIGN KEY (customerId) REFERENCES customer(customerId)
+        ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES product(productId)
-        ON UPDATE CASCADE ON DELETE NO ACTION
+        ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 CREATE TABLE warehouse (

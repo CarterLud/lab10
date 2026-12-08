@@ -3,6 +3,7 @@ A JSP file that encapsulates database connections.
 
 Public methods:
 - public void getConnection() throws SQLException
+- public Connection openConnection() throws SQLException
 - public void closeConnection() throws SQLException  
 -->
 
@@ -37,7 +38,22 @@ Public methods:
 		Statement stmt = con.createStatement();
 	}
    
-	public void closeConnection() 
+	// A new connection for the caller alone; close it when done (e.g. with try-with-resources).
+	// Use this where a page may run for several requests at once: getConnection() shares one connection.
+	public Connection openConnection() throws SQLException
+	{
+		try
+		{	// Load driver class
+			Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+		}
+		catch (java.lang.ClassNotFoundException e)
+		{
+			throw new SQLException("ClassNotFoundException: " +e);
+		}
+		return DriverManager.getConnection(url, uid, pw);
+	}
+
+	public void closeConnection()
 	{
 		try {
 			if (con != null)
