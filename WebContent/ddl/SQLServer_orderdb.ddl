@@ -30,6 +30,7 @@ CREATE TABLE customer (
     country             VARCHAR(40),
     userid              VARCHAR(20),
     password            VARCHAR(30),
+    isAdmin             BIT NOT NULL DEFAULT 0,    -- 1 = may use the admin pages (see adminAuth.jsp)
     PRIMARY KEY (customerId)
 );
 
@@ -138,6 +139,8 @@ CREATE TABLE review (
     productId           INT,
     reviewComment       VARCHAR(1000),          
     PRIMARY KEY (reviewId),
+    UNIQUE (customerId, productId),                 -- one review per customer per product
+    CHECK (reviewRating BETWEEN 1 AND 5),
     FOREIGN KEY (customerId) REFERENCES customer(customerId)
         ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES product(productId)
@@ -201,6 +204,9 @@ INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Darren', 'Doe', 'oe@doe.com', '250-807-2222', '444 Dover Lane', 'Kelowna', 'BC', 'V1V 2X9', 'Canada', 'darren' , '304Darren!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Elizabeth', 'Elliott', 'engel@uiowa.edu', '555-666-7777', '555 Everwood Street', 'Iowa City', 'IA', '52241', 'United States', 'beth' , '304Beth!');
 
+-- Store administrator: the only account that can open the admin pages (admin, reports, products, inventory)
+INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password, isAdmin) VALUES ('Store', 'Admin', 'admin@group42grocery.ca', '250-555-0142', '42 Market Street', 'Kelowna', 'BC', 'V1Y 2B4', 'Canada', 'admin' , '304Admin!', 1);
+
 -- Order 1 can be shipped as have enough inventory
 DECLARE @orderId int
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (1, '2019-10-15 10:25:55', 91.70)
@@ -232,6 +238,15 @@ SELECT @orderId = @@IDENTITY
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 5, 4, 21.35)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 19, 2, 81)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 20, 3, 10);
+
+-- Sample reviews, each by a customer who bought the product (review.jsp only accepts reviews from buyers)
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2019-10-20 09:12:00', 1, 1, 'Smooth and fragrant. My go-to afternoon tea, and one box lasts for ages.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2019-10-21 18:40:00', 1, 5, 'Easy weeknight dinner with a real kick. I add extra okra and it is perfect.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (3, '2019-10-22 12:05:00', 2, 5, 'Tasty, but saltier than I expected. Cut back the salt in the rest of the recipe.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2019-10-24 08:30:00', 2, 13, 'Firm, fresh and presses well. Great in stir fries.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2019-10-19 15:55:00', 3, 6, 'Tastes homemade. Not too sweet, with lots of real fruit.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2019-10-23 10:10:00', 5, 19, 'A lovely gift box. The marmalade is bright and tangy.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2019-10-25 19:45:00', 5, 5, 'Good flavour and simple to make. Feeds the whole family.');
 
 -- New SQL DDL for lab 8
 UPDATE Product SET productImageURL = 'img/1.jpg' WHERE ProductId = 1;

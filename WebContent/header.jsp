@@ -16,7 +16,9 @@
 		navSection = "orders";
 	else if (navPath.equals("/customer.jsp") || navPath.equals("/editCustomer.jsp"))
 		navSection = "account";
-	else if (navPath.equals("/admin.jsp") || navPath.equals("/ship.jsp") || navPath.equals("/loaddata.jsp"))
+	else if (navPath.equals("/admin.jsp") || navPath.equals("/ship.jsp") || navPath.equals("/loaddata.jsp")
+			|| navPath.equals("/reports.jsp") || navPath.equals("/adminProducts.jsp") || navPath.equals("/editProduct.jsp")
+			|| navPath.equals("/inventory.jsp") || navPath.equals("/adminOnly.jsp"))
 		navSection = "admin";
 %>
 <header class="topbar">

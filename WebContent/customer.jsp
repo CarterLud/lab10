@@ -20,8 +20,6 @@
 	static String orBlank(String s) {
 		return has(s) ? esc(s) : "<span class=\"blank\">Not provided</span>";
 	}
-
-	static String plural(int n, String word) { return n + " " + word + (n == 1 ? "" : "s"); }
 %>
 <%
 	if (!authenticated) return;   // auth.jsp has already redirected to the login page

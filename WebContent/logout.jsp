@@ -6,6 +6,14 @@
 
 	// Remove the user from the session to log them out
 	session.setAttribute("authenticatedUser",null);
-	response.sendRedirect("index.jsp");		// Re-direct to main page
-%>
 
+	// logout.jsp?returnTo=admin.jsp switches accounts (adminOnly.jsp): log in again, then go back to that page.
+	// Only a page of this site (a plain name like admin.jsp) is accepted, so the link can't send anyone elsewhere.
+	String returnTo = request.getParameter("returnTo");
+	if (returnTo != null && returnTo.matches("[A-Za-z][A-Za-z0-9]*\\.jsp")) {
+		session.setAttribute("loginRedirect", returnTo);
+		session.setAttribute("loginMessage", "Log in with an administrator account to continue.");
+		response.sendRedirect("login.jsp");
+	} else
+		response.sendRedirect("index.jsp");		// Re-direct to main page
+%>

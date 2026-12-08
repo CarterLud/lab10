@@ -3,9 +3,10 @@
 <%!
 	// One product card on the page
 	static class ProductCard {
-		int id;
+		int id, numReviews;
 		String name, category, imageUrl, desc;
-		double price;
+		double price, avgRating;
+		boolean hasDbImage;
 	}
 
 	// A price from the query string, or null if it is missing or not a valid amount
@@ -67,8 +68,13 @@
 		if (minPrice != null && minPrice <= priceFloor) minPrice = null;
 		if (maxPrice != null && maxPrice >= priceCeil) maxPrice = null;
 
-		String sql = "SELECT p.productId, p.productName, p.productPrice, p.productImageURL, p.productDesc, c.categoryName "
+		// Each product's average rating and number of reviews come from the review table
+		String sql = "SELECT p.productId, p.productName, p.productPrice, p.productImageURL, p.productDesc, c.categoryName, "
+				+ "CASE WHEN p.productImage IS NULL THEN 0 ELSE 1 END AS hasDbImage, "
+				+ "ISNULL(rv.avgRating, 0) AS avgRating, ISNULL(rv.numReviews, 0) AS numReviews "
 				+ "FROM product p LEFT JOIN category c ON c.categoryId = p.categoryId "
+				+ "LEFT JOIN (SELECT productId, AVG(CAST(reviewRating AS FLOAT)) AS avgRating, COUNT(*) AS numReviews "
+				+ "  FROM review GROUP BY productId) rv ON rv.productId = p.productId "
 				+ "WHERE (p.productName LIKE ? OR c.categoryName LIKE ?)"
 				+ (minPrice != null ? " AND p.productPrice >= ?" : "")
 				+ (maxPrice != null ? " AND p.productPrice <= ?" : "")
@@ -89,6 +95,9 @@
 			p.imageUrl = rs.getString("productImageURL");
 			p.desc     = rs.getString("productDesc");
 			p.category = rs.getString("categoryName");
+			p.hasDbImage = rs.getInt("hasDbImage") == 1;
+			p.avgRating = rs.getDouble("avgRating");
+			p.numReviews = rs.getInt("numReviews");
 			products.add(p);
 		}
 	}
@@ -176,14 +185,19 @@
 <% } else { %>
 	<div class="product-grid">
 	<% for (ProductCard p : products) {
-		String cartLink = "addcart.jsp?id=" + p.id; %>
+		String cartLink = "addcart.jsp?id=" + p.id;
+		// The linked picture, else the one uploaded to the database, else productImage() draws a tile
+		String picture = has(p.imageUrl) ? p.imageUrl : p.hasDbImage ? "displayImage.jsp?id=" + p.id : null; %>
 		<article class="card product-card">
 			<a class="product-media-link" href="product.jsp?id=<%= p.id %>" tabindex="-1">
-				<%= productImage(p.imageUrl, p.name, p.category, "product-media") %>
+				<%= productImage(picture, p.name, p.category, "product-media") %>
 			</a>
 			<div class="product-body">
 				<% if (has(p.category)) { %><span class="pill"><%= esc(p.category) %></span><% } %>
 				<h3 class="product-name"><a href="product.jsp?id=<%= p.id %>"><%= esc(p.name) %></a></h3>
+				<% if (p.numReviews > 0) { %>
+				<div class="card-rating"><%= stars(p.avgRating, "stars-sm") %><span><%= ratingText(p.avgRating) %> (<%= p.numReviews %>)</span></div>
+				<% } %>
 				<% if (has(p.desc)) { %><p class="product-desc"><%= esc(p.desc) %></p><% } %>
 				<div class="product-foot">
 					<span class="price"><%= money(p.price) %></span>

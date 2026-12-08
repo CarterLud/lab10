@@ -33,6 +33,92 @@
 		return lines;
 	}
 
+	static String plural(int n, String word) { return n + " " + word + (n == 1 ? "" : "s"); }
+
+	// ---------- JSON replies ----------
+	// Pages that the browser calls in the background (fetch) answer with JSON when asked for it.
+
+	// A JSON string literal (with quotes), or null. '<' is escaped too, so the result is also
+	// safe inside a <script> element.
+	static String json(Object o) {
+		if (o == null) return "null";
+		String s = o.toString();
+		StringBuilder sb = new StringBuilder(s.length() + 2).append('"');
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			switch (c) {
+				case '"':  sb.append("\\\""); break;
+				case '\\': sb.append("\\\\"); break;
+				case '\n': sb.append("\\n"); break;
+				case '\r': sb.append("\\r"); break;
+				case '\t': sb.append("\\t"); break;
+				case '<':  sb.append("\\u003c"); break;
+				default:
+					if (c < 0x20 || c == 0x2028 || c == 0x2029) sb.append(String.format("\\u%04x", (int) c));
+					else sb.append(c);
+			}
+		}
+		return sb.append('"').toString();
+	}
+
+	// True if the request asked for a JSON reply (fetch(..., { headers: { Accept: 'application/json' } }))
+	static boolean wantsJson(javax.servlet.http.HttpServletRequest request) {
+		String accept = request.getHeader("Accept");
+		return accept != null && accept.contains("application/json");
+	}
+
+	// Replace anything the page has written so far with a JSON reply
+	static void sendJson(javax.servlet.jsp.JspWriter out, javax.servlet.http.HttpServletResponse response,
+			int status, String body) throws java.io.IOException {
+		out.clearBuffer();
+		response.setStatus(status);
+		response.setContentType("application/json;charset=UTF-8");
+		out.print(body);
+	}
+
+	// {"error": message}, for a request that could not be done
+	static void sendJsonError(javax.servlet.jsp.JspWriter out, javax.servlet.http.HttpServletResponse response,
+			int status, String message) throws java.io.IOException {
+		sendJson(out, response, status, "{\"error\": " + json(message) + "}");
+	}
+
+	// ---------- Administrators ----------
+
+	// A product is low on stock at or below this many units over all warehouses (admin pages)
+	static final int LOW_STOCK = 5;
+
+	// True if this login belongs to a customer with isAdmin set (adminAuth.jsp)
+	static boolean isAdmin(java.sql.Connection conn, String userid) throws java.sql.SQLException {
+		if (userid == null) return false;
+		try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT isAdmin FROM customer WHERE userid = ?")) {
+			ps.setString(1, userid);
+			try (java.sql.ResultSet rs = ps.executeQuery()) {
+				return rs.next() && rs.getBoolean("isAdmin");
+			}
+		}
+	}
+
+	// ---------- Ratings ----------
+
+	// Five stars filled to the rating (0 to 5, fractions allowed); css/site.css draws them
+	static String stars(double rating, String cssClass) {
+		double r = Math.max(0, Math.min(5, rating));
+		String text = String.format(java.util.Locale.US, "%.1f", r).replace(".0", "");
+		return "<span class=\"stars" + (has(cssClass) ? " " + cssClass : "") + "\" style=\"--rating: "
+				+ String.format(java.util.Locale.US, "%.2f", r) + ";\" role=\"img\" aria-label=\"Rated " + text + " out of 5\"></span>";
+	}
+
+	// e.g. 4.3333 -> "4.3", 4.0 -> "4.0"
+	static String ratingText(double rating) {
+		return String.format(java.util.Locale.US, "%.1f", rating);
+	}
+
+	// How a reviewer is shown publicly: first name and last initial, e.g. "Arnold A."
+	static String reviewerName(String firstName, String lastName) {
+		String first = has(firstName) ? firstName.trim() : "Customer";
+		return has(lastName) ? first + " " + Character.toUpperCase(lastName.trim().charAt(0)) + "." : first;
+	}
+
 	// ---------- Icons (from the Lucide icon set, ISC licence) ----------
 
 	static String icon(String name) {
@@ -59,6 +145,16 @@
 			case "plus":     body = "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>"; break;
 			case "minus":    body = "<path d=\"M5 12h14\"/>"; break;
 			case "trash":    body = "<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>"; break;
+			case "star":     body = "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>"; break;
+			case "message":  body = "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>"; break;
+			case "package":  body = "<path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>"; break;
+			case "warehouse": body = "<path d=\"M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z\"/><path d=\"M6 18h12\"/><path d=\"M6 14h12\"/><rect width=\"12\" height=\"12\" x=\"6\" y=\"10\"/>"; break;
+			case "image":    body = "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>"; break;
+			case "upload":   body = "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>"; break;
+			case "table":    body = "<path d=\"M12 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 15h18\"/>"; break;
+			case "dashboard": body = "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>"; break;
+			case "shield":   body = "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>"; break;
+			case "tick":     body = "<path d=\"M20 6 9 17l-5-5\"/>"; break;
 			default:         body = "";
 		}
 		return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\""

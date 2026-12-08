@@ -5,6 +5,8 @@
 	String authenticatedUser = null;
 	session = request.getSession(true);
 
+	String previousUser = (String) session.getAttribute("authenticatedUser");
+
 	try
 	{
 		authenticatedUser = validateLogin(out,request,session);
@@ -13,7 +15,12 @@
 	{	System.err.println(e); }
 
 	if(authenticatedUser != null)
-	{	// Bring back the customer's saved cart, with anything added before logging in put into it (util.jsp)
+	{	// Logged in as someone else without logging out first: the cart in this session is the previous
+		// customer's (already saved in their account), so don't add it to the new customer's cart
+		if (previousUser != null && !previousUser.equals(authenticatedUser))
+			session.removeAttribute("productList");
+
+		// Bring back the customer's saved cart, with anything added before logging in put into it (util.jsp)
 		try (Connection conn = openConnection())
 		{
 			restoreSavedCart(conn, session, authenticatedUser);

@@ -55,7 +55,7 @@
 		</a>
 		<a class="card tile" href="admin.jsp">
 			<span class="tile-icon teal"><%= icon("chart") %></span>
-			<div><h3>Administrators</h3><p>Daily sales report.</p></div>
+			<div><h3>Administrators</h3><p>Sales reports and charts, products and warehouse inventory.</p></div>
 		</a>
 	<% if (userName == null) { %>
 		<a class="card tile" href="login.jsp">
