@@ -42,3 +42,18 @@
 		</div>
 	</div>
 </header>
+<script>
+	// Pages that change the cart without reloading call this to update the count next to Cart above
+	function setNavCartCount(count) {
+		var link = document.querySelector('.nav-links a[href="showcart.jsp"]');
+		if (!link) return;
+		var badge = link.querySelector('.nav-count');
+		if (count > 0 && !badge) {
+			badge = document.createElement('span');
+			badge.className = 'nav-count';
+			link.appendChild(badge);
+		}
+		if (badge && count > 0) badge.textContent = count;
+		else if (badge) badge.remove();
+	}
+</script>

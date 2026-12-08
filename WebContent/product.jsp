@@ -92,13 +92,15 @@
 				<% if (has(productDesc)) { %><dt>Pack size</dt><dd><%= esc(productDesc) %></dd><% } %>
 			</dl>
 			<div class="detail-actions">
-				<a class="btn btn-primary" href="<%= esc(cartLink) %>"><%= icon("cart") %>Add to cart</a>
+				<a class="btn btn-primary" href="<%= esc(cartLink) %>" data-add-to-cart data-name="<%= esc(productName) %>"><%= icon("cart") %>Add to cart</a>
 				<a class="btn btn-ghost" href="listprod.jsp">Continue shopping</a>
 			</div>
 		</div>
 	</section>
 <% } %>
 </main>
+
+<%@ include file="cartbutton.jsp" %>
 
 <%@ include file="footer.jsp" %>
 

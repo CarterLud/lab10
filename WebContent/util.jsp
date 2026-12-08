@@ -57,6 +57,8 @@
 			case "lock":     body = "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>"; break;
 			case "x":        body = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>"; break;
 			case "plus":     body = "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>"; break;
+			case "minus":    body = "<path d=\"M5 12h14\"/>"; break;
+			case "trash":    body = "<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>"; break;
 			default:         body = "";
 		}
 		return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\""
@@ -139,5 +141,11 @@
 		int count = 0;
 		for (CartLine line : cartLines(session)) count += line.qty;
 		return count;
+	}
+
+	static double cartTotal(javax.servlet.http.HttpSession session) {
+		double total = 0;
+		for (CartLine line : cartLines(session)) total += line.subtotal();
+		return total;
 	}
 %>

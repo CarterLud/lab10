@@ -1,5 +1,6 @@
 <%@ page import="java.util.HashMap" %>
 <%@ page import="java.util.ArrayList" %>
+<%@ include file="util.jsp" %>
 <%
 // Get the current list of products
 @SuppressWarnings({"unchecked"})
@@ -34,5 +35,15 @@ else
 	productList.put(id,product);
 
 session.setAttribute("productList", productList);
+
+// The shop page adds to the cart in the background and asks for JSON: reply with the cart's
+// new size and total instead of showing the cart page
+String accept = request.getHeader("Accept");
+if (accept != null && accept.contains("application/json")) {
+	out.clearBuffer();
+	response.setContentType("application/json;charset=UTF-8");
+	out.print("{\"count\": " + cartCount(session) + ", \"total\": \"" + money(cartTotal(session)) + "\"}");
+	return;
+}
 %>
 <jsp:forward page="showcart.jsp" />
