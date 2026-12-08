@@ -97,7 +97,7 @@ SimpleDateFormat dateFormat = new SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Lo
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Order List &middot; Group 42 Grocery</title>
+	<title>Order List &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

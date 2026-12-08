@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Group 42 Grocery</title>
+	<title>Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -18,10 +18,10 @@
 		<p class="eyebrow"><%= icon("user") %>Signed in as <%= esc(userName) %></p>
 		<h1>Welcome back, <%= esc(userName) %>!</h1>
 	<% } else { %>
-		<p class="eyebrow"><%= icon("leaf") %>Welcome to Group 42 Grocery</p>
-		<h1>Fresh groceries, just a few clicks away.</h1>
+		<p class="eyebrow"><%= icon("cpu") %>Welcome to Group 42 PC Parts</p>
+		<h1>Pick the parts for your next PC.</h1>
 	<% } %>
-		<p>Browse pantry staples, drinks and treats, add them to your cart, and check out in seconds.</p>
+		<p>Browse CPUs, graphics cards, memory, storage and more, add them to your cart, and check out in seconds.</p>
 		<div class="hero-actions">
 			<a class="btn btn-light" href="listprod.jsp"><%= icon("bag") %>Begin shopping</a>
 		<% if (userName == null) { %>

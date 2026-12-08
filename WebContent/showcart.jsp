@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Your Shopping Cart &middot; Group 42 Grocery</title>
+	<title>Your Shopping Cart &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

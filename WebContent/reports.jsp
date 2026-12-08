@@ -52,7 +52,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Sales Reports &middot; Group 42 Grocery</title>
+	<title>Sales Reports &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

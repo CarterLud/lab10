@@ -73,7 +73,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Administrator Page &middot; Group 42 Grocery</title>
+	<title>Administrator Page &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

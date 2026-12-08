@@ -162,7 +162,7 @@ try (
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Order Processing &middot; Group 42 Grocery</title>
+	<title>Order Processing &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

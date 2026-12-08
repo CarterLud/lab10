@@ -48,7 +48,7 @@
 	static final String[][] PROFILE_SECTIONS = {
 		{"personal", "Personal details", "How we address you on orders and receipts."},
 		{"contact",  "Contact",          "We'll use these to reach you about your orders."},
-		{"address",  "Shipping address", "Where your groceries get delivered."},
+		{"address",  "Shipping address", "Where your parts get delivered."},
 	};
 
 	static final int PASSWORD_MIN = 6;

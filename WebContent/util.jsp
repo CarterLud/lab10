@@ -124,7 +124,7 @@
 	static String icon(String name) {
 		String body;
 		switch (name) {
-			case "leaf":     body = "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>"; break;
+			case "cpu":      body = "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\"/><rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\"/><path d=\"M15 2v2\"/><path d=\"M15 20v2\"/><path d=\"M2 15h2\"/><path d=\"M2 9h2\"/><path d=\"M20 15h2\"/><path d=\"M20 9h2\"/><path d=\"M9 2v2\"/><path d=\"M9 20v2\"/>"; break;
 			case "check":    body = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>"; break;
 			case "alert":    body = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>"; break;
 			case "pencil":   body = "<path d=\"M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z\"/><path d=\"m15 5 4 4\"/>"; break;
@@ -168,19 +168,19 @@
 	static String[] tileColour(String category) {
 		if (category == null) category = "";
 		switch (category) {
-			case "Beverages":      return new String[] {"#e7f0fd", "#1e4f91"};   // blue
-			case "Condiments":     return new String[] {"#fdf3dc", "#8a5a00"};   // amber
-			case "Dairy Products": return new String[] {"#efeafd", "#4b3a99"};   // lavender
-			case "Produce":        return new String[] {"#e6f4ea", "#1d6b3e"};   // green
-			case "Meat/Poultry":   return new String[] {"#fdeaea", "#9b2c2c"};   // red
-			case "Seafood":        return new String[] {"#e2f4f4", "#0f5f63"};   // teal
-			case "Confections":    return new String[] {"#fbe9f0", "#8b2252"};   // pink
-			case "Grains/Cereals": return new String[] {"#f5ede1", "#7a5a32"};   // wheat
+			case "CPUs":           return new String[] {"#e7f0fd", "#1e4f91"};   // blue
+			case "Graphics Cards": return new String[] {"#e6f4ea", "#1d6b3e"};   // green
+			case "Motherboards":   return new String[] {"#efeafd", "#4b3a99"};   // lavender
+			case "Memory":         return new String[] {"#fdf3dc", "#8a5a00"};   // amber
+			case "Storage":        return new String[] {"#e2f4f4", "#0f5f63"};   // teal
+			case "Power Supplies": return new String[] {"#fdeaea", "#9b2c2c"};   // red
+			case "Cases":          return new String[] {"#f5ede1", "#7a5a32"};   // tan
+			case "Cooling":        return new String[] {"#fbe9f0", "#8b2252"};   // pink
 			default:               return new String[] {"#eef1ef", "#5d6b66"};   // grey
 		}
 	}
 
-	// Up to two initials, e.g. "Chef Anton's Gumbo Mix" -> "CA"
+	// Up to two initials, e.g. "Fractal Design North" -> "FD"
 	static String initials(String text) {
 		StringBuilder sb = new StringBuilder();
 		if (text != null)

@@ -72,7 +72,7 @@
 					session.removeAttribute("loginRedirect");
 					if (returnTo == null) {
 						session.setAttribute("customerMessage",
-								"Welcome to Group 42 Grocery, " + values.get("firstName") + "! Your account is ready.");
+								"Welcome to Group 42 PC Parts, " + values.get("firstName") + "! Your account is ready.");
 						returnTo = "customer.jsp";
 					}
 					response.sendRedirect(returnTo);
@@ -88,7 +88,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Create Account &middot; Group 42 Grocery</title>
+	<title>Create Account &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

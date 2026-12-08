@@ -116,7 +116,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Shop &middot; Group 42 Grocery</title>
+	<title>Shop &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

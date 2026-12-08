@@ -5,7 +5,7 @@
 <%
 	/*
 		Delete a product: POST id=<productId>. adminProducts.jsp sends it in the background and asks for JSON:
-		{"name": "Chai"} once deleted, or {"error": "..."}. A plain form post goes back to adminProducts.jsp with a message.
+		{"name": "NZXT H5 Flow"} once deleted, or {"error": "..."}. A plain form post goes back to adminProducts.jsp with a message.
 
 		A product that is in any order is not deleted: orders keep a record of what was bought (orderproduct's
 		foreign key doesn't allow it either). Otherwise its warehouse inventory is deleted with it, and the

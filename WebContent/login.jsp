@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Log In &middot; Group 42 Grocery</title>
+	<title>Log In &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -11,9 +11,9 @@
 
 <main class="page auth-wrap">
 	<div class="card auth-card">
-		<span class="brand-mark brand-mark-lg"><%= icon("leaf") %></span>
+		<span class="brand-mark brand-mark-lg"><%= icon("cpu") %></span>
 		<h1>Please log in to the system</h1>
-		<p class="lede">Use your Group 42 Grocery username and password.</p>
+		<p class="lede">Use your Group 42 PC Parts username and password.</p>
 
 <%
 	// Print prior error login message if present
@@ -37,7 +37,7 @@
 			<button class="btn btn-primary btn-block" type="submit" name="Submit2" value="Log In"><%= icon("login") %>Log in</button>
 		</form>
 
-		<p class="auth-switch">New to Group 42 Grocery? <a href="register.jsp">Create an account</a></p>
+		<p class="auth-switch">New to Group 42 PC Parts? <a href="register.jsp">Create an account</a></p>
 	</div>
 </main>
 

@@ -1,10 +1,10 @@
 /*
-	Group 42 Grocery - small charts drawn in the browser, for reports.jsp.
+	Group 42 PC Parts - small charts drawn in the browser, for reports.jsp.
 
 	Charts.columns(element, rows, options)  vertical columns, e.g. sales per day
 	Charts.bars(element, rows, options)     ranked horizontal bars, e.g. best-selling products
 
-	rows: [{label: "Chai", value: 18, detail: "1 unit"}]  (label and detail are shown with textContent, never as HTML)
+	rows: [{label: "NZXT H5 Flow", value: 94.99, detail: "1 unit"}]  (label and detail are shown with textContent, never as HTML)
 	options:
 		format(value)        the value as text, e.g. "$18.00" (tooltips, bar ends)
 		axisFormat(value)    a y-axis tick, e.g. "$200" (columns only; defaults to format)

@@ -24,8 +24,8 @@
 <header class="topbar">
 	<div class="topbar-inner">
 		<a class="brand" href="index.jsp">
-			<span class="brand-mark"><%= icon("leaf") %></span>
-			Group 42 Grocery
+			<span class="brand-mark"><%= icon("cpu") %></span>
+			Group 42 PC Parts
 		</a>
 		<nav class="nav-links" aria-label="Main">
 			<a href="listprod.jsp"<%= navSection.equals("shop") ? " class=\"active\" aria-current=\"page\"" : "" %>>Shop</a>

@@ -122,7 +122,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>My Account &middot; Group 42 Grocery</title>
+	<title>My Account &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

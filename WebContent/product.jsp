@@ -114,7 +114,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title><%= productName != null ? esc(productName) : "Product" %> &middot; Group 42 Grocery</title>
+	<title><%= productName != null ? esc(productName) : "Product" %> &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -170,7 +170,7 @@
 			<div class="detail-price"><%= money(productPrice) %></div>
 			<dl class="details">
 				<dt>Product id</dt><dd><%= esc(productId) %></dd>
-				<% if (has(productDesc)) { %><dt>Pack size</dt><dd><%= esc(productDesc) %></dd><% } %>
+				<% if (has(productDesc)) { %><dt>Specs</dt><dd><%= esc(productDesc) %></dd><% } %>
 			</dl>
 			<div class="detail-actions">
 				<a class="btn btn-primary" href="<%= esc(cartLink) %>" data-add-to-cart data-name="<%= esc(productName) %>"><%= icon("cart") %>Add to cart</a>

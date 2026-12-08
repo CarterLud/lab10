@@ -194,7 +194,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title><%= esc(heading) %> &middot; Admin &middot; Group 42 Grocery</title>
+	<title><%= esc(heading) %> &middot; Admin &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -268,13 +268,13 @@
 			<section class="form-section">
 				<div class="form-section-intro">
 					<h2>Description</h2>
-					<p>Shown on the product card and as the pack size on the product page.</p>
+					<p>Shown on the product card and as the specs on the product page.</p>
 				</div>
 				<div class="fields">
 					<div class="field wide<%= errorClass(errors.get("productDesc")) %>">
 						<label for="productDesc">Description</label>
 						<textarea id="productDesc" name="productDesc" rows="3" maxlength="<%= DESC_MAX %>"
-							placeholder="e.g. 24 - 12 oz bottles"<%= describedBy("productDesc", errors.get("productDesc"), true) %>><%= esc(values.get("productDesc")) %></textarea>
+							placeholder="e.g. 8 cores / 16 threads, Socket AM5"<%= describedBy("productDesc", errors.get("productDesc"), true) %>><%= esc(values.get("productDesc")) %></textarea>
 						<%= fieldNote("productDesc", errors.get("productDesc"), "<span id=\"desc-count\">" + values.get("productDesc").length() + "</span> / " + DESC_MAX + " characters") %>
 					</div>
 				</div>

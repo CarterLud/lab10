@@ -9,7 +9,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Administrators Only &middot; Group 42 Grocery</title>
+	<title>Administrators Only &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
