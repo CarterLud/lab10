@@ -147,6 +147,16 @@ CREATE TABLE review (
         ON UPDATE CASCADE ON DELETE CASCADE
 );
 
+CREATE TABLE email_code(
+    code        VARCHAR(255),
+    customerId  INTEGER,
+    template    VARCHAR(255),
+    email       VARCHAR(255),
+    timeSent    DATETIME,
+    PRIMARY KEY (code),
+    FOREIGN KEY (customerId) REFERENCES customer(customerId) ON DELETE CASCADE
+)
+
 INSERT INTO category(categoryName) VALUES ('CPUs');
 INSERT INTO category(categoryName) VALUES ('Graphics Cards');
 INSERT INTO category(categoryName) VALUES ('Motherboards');
