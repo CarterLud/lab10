@@ -31,8 +31,13 @@
 					}
 				}
 
+				// The page doesn't say when nothing matched, so note it here (without what was typed) for whoever runs the site
+				if (ids.isEmpty())
+					System.err.println("Password reset requested, but no account has that username or email address.");
 				for (int id : ids)
-					sendEmail(Template.PASSWORD_RESET, id, siteUrl(request), conn);   // false (sent recently) is fine too
+					if (!sendEmail(Template.PASSWORD_RESET, id, siteUrl(request), conn))
+						System.err.println("Password reset email for customer " + id + " not sent: one was sent less than "
+								+ RESEND_WAIT_SECONDS + " seconds ago.");
 				done = true;
 			} catch (EmailException e) {
 				System.err.println("Password reset email for \"" + account + "\" not sent: " + e.getCause());
