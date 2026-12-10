@@ -58,7 +58,7 @@ catch (Exception e)
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Loading Data &middot; Group 42 Grocery</title>
+	<title>Loading Data &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

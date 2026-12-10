@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.ArrayList, java.util.List, java.util.Locale" %>
-<%@ page import="java.text.NumberFormat, java.text.SimpleDateFormat, java.net.URLEncoder" %>
+<%@ page import="java.text.NumberFormat, java.text.SimpleDateFormat" %>
 <%@ include file="auth.jsp"%>
 <%@ include file="jdbc.jsp" %>
 <%!
@@ -10,7 +10,6 @@
 		String productName;
 		String category;
 		String imageUrl;
-		double currentPrice;      // today's price, used for the "Buy again" link
 		int totalQty;             // total units ordered across all of the customer's orders
 		int numOrders;            // number of separate orders that included this product
 		double totalSpent;        // sum of quantity * price paid
@@ -21,8 +20,6 @@
 	static String orBlank(String s) {
 		return has(s) ? esc(s) : "<span class=\"blank\">Not provided</span>";
 	}
-
-	static String plural(int n, String word) { return n + " " + word + (n == 1 ? "" : "s"); }
 %>
 <%
 	if (!authenticated) return;   // auth.jsp has already redirected to the login page
@@ -38,12 +35,13 @@
 	int customerId = -1;
 	String firstName = null, lastName = null, email = null, phoneNum = null, address = null,
 	       city = null, state = null, postalCode = null, country = null, userId = null;
+	boolean emailVerified = false;
 	int numOrders = 0, itemsBought = 0;
 	double lifetimeSpent = 0;
 	List<TopItem> topItems = new ArrayList<>();
 
 	String profileSql = "SELECT customerId, firstName, lastName, email, phonenum, address, city, state, "
-			+ "postalCode, country, userid FROM customer WHERE userid = ?";
+			+ "postalCode, country, userid, emailVerified FROM customer WHERE userid = ?";
 
 	// Order totals for the stats strip
 	String statsSql = "SELECT COUNT(*) AS numOrders, ISNULL(SUM(totalAmount), 0) AS totalSpent, "
@@ -82,6 +80,7 @@
 			postalCode = rs.getString("postalCode");
 			country    = rs.getString("country");
 			userId     = rs.getString("userid");
+			emailVerified = rs.getBoolean("emailVerified");
 
 			PreparedStatement statsStmt = conn.prepareStatement(statsSql);
 			statsStmt.setInt(1, customerId);
@@ -102,7 +101,6 @@
 				t.productName  = topRs.getString("productName");
 				t.category     = topRs.getString("categoryName");
 				t.imageUrl     = topRs.getString("productImageURL");
-				t.currentPrice = topRs.getDouble("productPrice");
 				t.totalQty     = topRs.getInt("totalQty");
 				t.numOrders    = topRs.getInt("numOrders");
 				t.totalSpent   = topRs.getDouble("totalSpent");
@@ -126,7 +124,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>My Account &middot; Group 42 Grocery</title>
+	<title>My Account &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -151,6 +149,14 @@
 	<div class="alert alert-success" role="status">
 		<%= icon("check") %>
 		<div><%= esc(flash) %></div>
+	</div>
+	<% } %>
+
+	<% if (has(email) && !emailVerified) { %>
+	<div class="alert alert-warning" role="status">
+		<%= icon("message") %>
+		<div><strong>Please verify your email address.</strong>Confirm that <%= esc(email) %> is yours, so we can reach you about your orders.
+			<a href="verifyEmail.jsp">Verify now</a></div>
 	</div>
 	<% } %>
 
@@ -188,9 +194,11 @@
 			<div class="card-head"><h2>Contact details</h2></div>
 			<div class="card-body">
 				<dl class="details">
-					<dt>Email</dt>       <dd><%= orBlank(email) %></dd>
+					<dt>Email</dt>       <dd><%= orBlank(email) %><% if (has(email)) { %>
+						<%= emailVerified ? "<span class=\"badge badge-success\">Verified</span>"
+								: "<a class=\"badge badge-warning\" href=\"verifyEmail.jsp\">Not verified</a>" %><% } %></dd>
 					<dt>Phone</dt>       <dd><%= orBlank(phoneNum) %></dd>
-					<dt>User id</dt>     <dd><%= esc(userId) %></dd>
+					<dt>Username</dt>    <dd><%= esc(userId) %></dd>
 					<dt>Customer id</dt> <dd><%= customerId %></dd>
 				</dl>
 			</div>
@@ -232,9 +240,7 @@
 			for (TopItem t : topItems) {
 				rank++;
 				long barPct = Math.max(4, Math.round(100.0 * t.totalQty / maxQty));
-				String cartLink = "addcart.jsp?id=" + t.productId
-						+ "&name=" + URLEncoder.encode(t.productName, "UTF-8")
-						+ "&price=" + t.currentPrice;
+				String cartLink = "addcart.jsp?id=" + t.productId;
 		%>
 			<li class="top-item">
 				<span class="rank rank-<%= rank %>"><%= rank %></span>

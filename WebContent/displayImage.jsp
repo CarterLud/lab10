@@ -20,21 +20,21 @@
 
 	String sql = "SELECT productImage FROM Product P  WHERE productId = ?";
 
-	try
+	// A connection of its own: a page showing several pictures loads them at the same time,
+	// and the shared connection of getConnection() would be closed under the others
+	try (Connection imageCon = openConnection())
 	{
-		getConnection();
-
-		PreparedStatement stmt = con.prepareStatement(sql);
+		PreparedStatement stmt = imageCon.prepareStatement(sql);
 		stmt.setInt(1,idVal);
 		ResultSet rst = stmt.executeQuery();
 
 		int BUFFER_SIZE = 10000;
 		byte[] data = new byte[BUFFER_SIZE];
 
-		if (rst.next())
+		InputStream istream = rst.next() ? rst.getBinaryStream(1) : null;   // null if the product has no picture
+		if (istream != null)
 		{
 			// Copy stream of bytes from database to output stream for JSP/Servlet
-			InputStream istream = rst.getBinaryStream(1);
 			OutputStream ostream = response.getOutputStream();
 
 			int count;
@@ -44,12 +44,10 @@
 			ostream.close();
 			istream.close();
 		}
+		else
+			response.sendError(HttpServletResponse.SC_NOT_FOUND);	// no such product, or it has no picture
 	}
 	catch (SQLException ex) {
 		out.println(ex);
-	}
-	finally
-	{
-		closeConnection();
 	}
 %>

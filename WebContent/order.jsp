@@ -146,8 +146,13 @@ try (
         totalStmt.setInt(2, orderId);
         totalStmt.executeUpdate();
 
-        // Clear cart (session variable) since the order was placed successfully
+        // Clear cart (session variable and the customer's saved cart in incart) since the order was placed successfully
         session.removeAttribute("productList");
+        try {
+            clearSavedCart(conn, userName);
+        } catch (SQLException e) {
+            System.err.println("Could not empty the saved cart of " + userName + ": " + e);   // the order itself is placed
+        }
     }
 } catch (Exception e) {
     error = "Exception " + e;
@@ -157,7 +162,7 @@ try (
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Order Processing &middot; Group 42 Grocery</title>
+	<title>Order Processing &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

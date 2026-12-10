@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Log In &middot; Group 42 Grocery</title>
+	<title>Log In &middot; Group 42 PC Parts</title>
 </head>
 <body>
 
@@ -11,11 +11,22 @@
 
 <main class="page auth-wrap">
 	<div class="card auth-card">
-		<span class="brand-mark brand-mark-lg"><%= icon("leaf") %></span>
+		<span class="brand-mark brand-mark-lg"><%= icon("cpu") %></span>
 		<h1>Please log in to the system</h1>
-		<p class="lede">Use your Group 42 Grocery username and password.</p>
+		<p class="lede">Use your Group 42 PC Parts username and password.</p>
 
 <%
+	// One-time success message, e.g. from resetPassword.jsp after a password change
+	String loginNotice = (String) session.getAttribute("loginNotice");
+	session.removeAttribute("loginNotice");
+	if (loginNotice != null) {
+%>
+		<div class="alert alert-success" role="status">
+			<%= icon("check") %>
+			<div><%= esc(loginNotice) %></div>
+		</div>
+<%	}
+
 	// Print prior error login message if present
 	if (session.getAttribute("loginMessage") != null) {
 %>
@@ -31,11 +42,16 @@
 				<input type="text" id="username" name="username" maxlength="20" autocomplete="username" autofocus required>
 			</div>
 			<div class="field">
-				<label for="password">Password</label>
+				<div class="label-row">
+					<label for="password">Password</label>
+					<a href="forgotPassword.jsp">Forgot password?</a>
+				</div>
 				<input type="password" id="password" name="password" maxlength="30" autocomplete="current-password" required>
 			</div>
 			<button class="btn btn-primary btn-block" type="submit" name="Submit2" value="Log In"><%= icon("login") %>Log in</button>
 		</form>
+
+		<p class="auth-switch">New to Group 42 PC Parts? <a href="register.jsp">Create an account</a></p>
 	</div>
 </main>
 

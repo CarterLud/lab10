@@ -14,16 +14,18 @@
 		navSection = "cart";
 	else if (navPath.equals("/listorder.jsp"))
 		navSection = "orders";
-	else if (navPath.equals("/customer.jsp") || navPath.equals("/editCustomer.jsp"))
+	else if (navPath.equals("/customer.jsp") || navPath.equals("/editCustomer.jsp") || navPath.equals("/verifyEmail.jsp"))
 		navSection = "account";
-	else if (navPath.equals("/admin.jsp") || navPath.equals("/ship.jsp") || navPath.equals("/loaddata.jsp"))
+	else if (navPath.equals("/admin.jsp") || navPath.equals("/ship.jsp") || navPath.equals("/loaddata.jsp")
+			|| navPath.equals("/reports.jsp") || navPath.equals("/adminProducts.jsp") || navPath.equals("/editProduct.jsp")
+			|| navPath.equals("/inventory.jsp") || navPath.equals("/adminOnly.jsp"))
 		navSection = "admin";
 %>
 <header class="topbar">
 	<div class="topbar-inner">
 		<a class="brand" href="index.jsp">
-			<span class="brand-mark"><%= icon("leaf") %></span>
-			Group 42 Grocery
+			<span class="brand-mark"><%= icon("cpu") %></span>
+			Group 42 PC Parts
 		</a>
 		<nav class="nav-links" aria-label="Main">
 			<a href="listprod.jsp"<%= navSection.equals("shop") ? " class=\"active\" aria-current=\"page\"" : "" %>>Shop</a>
@@ -37,8 +39,24 @@
 			<span class="signed-in">Signed in as <strong><%= esc(navUser) %></strong></span>
 			<a class="btn btn-ghost btn-sm" href="logout.jsp">Log out</a>
 <%	} else { %>
+			<a class="btn btn-ghost btn-sm" href="register.jsp">Sign up</a>
 			<a class="btn btn-primary btn-sm" href="login.jsp">Log in</a>
 <%	} %>
 		</div>
 	</div>
 </header>
+<script>
+	// Pages that change the cart without reloading call this to update the count next to Cart above
+	function setNavCartCount(count) {
+		var link = document.querySelector('.nav-links a[href="showcart.jsp"]');
+		if (!link) return;
+		var badge = link.querySelector('.nav-count');
+		if (count > 0 && !badge) {
+			badge = document.createElement('span');
+			badge.className = 'nav-count';
+			link.appendChild(badge);
+		}
+		if (badge && count > 0) badge.textContent = count;
+		else if (badge) badge.remove();
+	}
+</script>

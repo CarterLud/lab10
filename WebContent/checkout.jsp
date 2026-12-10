@@ -57,7 +57,7 @@
 <html lang="en">
 <head>
 	<%@ include file="head.jsp" %>
-	<title>Checkout &middot; Group 42 Grocery</title>
+	<title>Checkout &middot; Group 42 PC Parts</title>
 </head>
 <body>
 

@@ -69,6 +69,11 @@ services:
         container_name: cosc304-java
         environment:
             TZ: America/Vancouver
+            # EmailJS private key for the account emails (WebContent/email.jsp). Put EMAILJS_PRIVATE_KEY=... in a
+            # .env file next to this one (it is git-ignored), then run: docker compose up -d app
+            EMAILJS_PRIVATE_KEY: ${EMAILJS_PRIVATE_KEY:-}
+            # Optional: this site's public address for links in emails, e.g. https://shop.example.com/shop/
+            SITE_URL: ${SITE_URL:-}
         volumes:
             - ./WebContent:/usr/local/tomcat/webapps/shop/
         networks:
