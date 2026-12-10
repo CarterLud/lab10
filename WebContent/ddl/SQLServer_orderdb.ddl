@@ -4,6 +4,7 @@ go
 USE orders;
 go
 
+DROP TABLE email_code;
 DROP TABLE review;
 DROP TABLE shipment;
 DROP TABLE productinventory;
@@ -31,6 +32,7 @@ CREATE TABLE customer (
     userid              VARCHAR(20),
     password            VARCHAR(30),
     isAdmin             BIT NOT NULL DEFAULT 0,    -- 1 = may use the admin pages (see adminAuth.jsp)
+    emailVerified       BIT NOT NULL DEFAULT 0,    -- 1 once the customer has entered the code emailed to them (verifyEmail.jsp)
     PRIMARY KEY (customerId)
 );
 
@@ -147,15 +149,17 @@ CREATE TABLE review (
         ON UPDATE CASCADE ON DELETE CASCADE
 );
 
+-- Codes emailed to customers (email.jsp): password reset links and email verification codes.
+-- A code works for a few minutes, once, and only while the customer still has the address it was sent to.
 CREATE TABLE email_code(
-    code        VARCHAR(255),
+    code        VARCHAR(255),       -- a random token in a reset link, or a 6-digit verification code
     customerId  INTEGER,
-    template    VARCHAR(255),
-    email       VARCHAR(255),
+    template    VARCHAR(255),       -- PASSWORD_RESET or EMAIL_VERIFICATION
+    email       VARCHAR(255),       -- the address it was sent to
     timeSent    DATETIME,
     PRIMARY KEY (code),
     FOREIGN KEY (customerId) REFERENCES customer(customerId) ON DELETE CASCADE
-)
+);
 
 INSERT INTO category(categoryName) VALUES ('CPUs');
 INSERT INTO category(categoryName) VALUES ('Graphics Cards');
@@ -249,6 +253,9 @@ INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state
 
 -- Store administrator: the only account that can open the admin pages (admin, reports, products, inventory)
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password, isAdmin) VALUES ('Store', 'Admin', 'admin@group42pcparts.ca', '250-555-0142', '42 Market Street', 'Kelowna', 'BC', 'V1Y 2B4', 'Canada', 'admin' , '304Admin!', 1);
+
+-- The sample accounts count as verified, so the site never offers to email their made-up addresses
+UPDATE customer SET emailVerified = 1;
 
 -- Order 1 can be shipped as have enough inventory
 DECLARE @orderId int

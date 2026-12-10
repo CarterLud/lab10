@@ -35,12 +35,13 @@
 	int customerId = -1;
 	String firstName = null, lastName = null, email = null, phoneNum = null, address = null,
 	       city = null, state = null, postalCode = null, country = null, userId = null;
+	boolean emailVerified = false;
 	int numOrders = 0, itemsBought = 0;
 	double lifetimeSpent = 0;
 	List<TopItem> topItems = new ArrayList<>();
 
 	String profileSql = "SELECT customerId, firstName, lastName, email, phonenum, address, city, state, "
-			+ "postalCode, country, userid FROM customer WHERE userid = ?";
+			+ "postalCode, country, userid, emailVerified FROM customer WHERE userid = ?";
 
 	// Order totals for the stats strip
 	String statsSql = "SELECT COUNT(*) AS numOrders, ISNULL(SUM(totalAmount), 0) AS totalSpent, "
@@ -79,6 +80,7 @@
 			postalCode = rs.getString("postalCode");
 			country    = rs.getString("country");
 			userId     = rs.getString("userid");
+			emailVerified = rs.getBoolean("emailVerified");
 
 			PreparedStatement statsStmt = conn.prepareStatement(statsSql);
 			statsStmt.setInt(1, customerId);
@@ -150,6 +152,14 @@
 	</div>
 	<% } %>
 
+	<% if (has(email) && !emailVerified) { %>
+	<div class="alert alert-warning" role="status">
+		<%= icon("message") %>
+		<div><strong>Please verify your email address.</strong>Confirm that <%= esc(email) %> is yours, so we can reach you about your orders.
+			<a href="verifyEmail.jsp">Verify now</a></div>
+	</div>
+	<% } %>
+
 	<!-- Profile header with order stats -->
 	<section class="card">
 		<div class="hero">
@@ -184,7 +194,9 @@
 			<div class="card-head"><h2>Contact details</h2></div>
 			<div class="card-body">
 				<dl class="details">
-					<dt>Email</dt>       <dd><%= orBlank(email) %></dd>
+					<dt>Email</dt>       <dd><%= orBlank(email) %><% if (has(email)) { %>
+						<%= emailVerified ? "<span class=\"badge badge-success\">Verified</span>"
+								: "<a class=\"badge badge-warning\" href=\"verifyEmail.jsp\">Not verified</a>" %><% } %></dd>
 					<dt>Phone</dt>       <dd><%= orBlank(phoneNum) %></dd>
 					<dt>Username</dt>    <dd><%= esc(userId) %></dd>
 					<dt>Customer id</dt> <dd><%= customerId %></dd>

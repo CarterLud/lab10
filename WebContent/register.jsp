@@ -2,6 +2,7 @@
 <%@ page import="java.util.HashMap, java.util.Map" %>
 <%@ include file="jdbc.jsp" %>
 <%@ include file="profileFields.jsp" %>
+<%@ include file="email.jsp" %>
 <%!
 	static final int USERID_MIN = 3;
 	static final int USERID_MAX = 20;   // customer.userid is VARCHAR(20)
@@ -67,15 +68,26 @@
 						System.err.println("Could not save the cart of new customer " + userid + ": " + e);   // keep the session's cart
 					}
 
-					// Go back to the page that asked for a login (set by auth.jsp), or to the new account
+					// 4. Email them a code to verify their address and show verifyEmail.jsp. Verifying is optional:
+					//    that page continues (or skips) to the page that asked for a login (set by auth.jsp), or to the new account.
 					String returnTo = (String) session.getAttribute("loginRedirect");
 					session.removeAttribute("loginRedirect");
-					if (returnTo == null) {
-						session.setAttribute("customerMessage",
-								"Welcome to Group 42 PC Parts, " + values.get("firstName") + "! Your account is ready.");
-						returnTo = "customer.jsp";
+					session.setAttribute("verifyNext", returnTo != null ? returnTo : "customer.jsp");
+
+					String welcome = "Welcome to Group 42 PC Parts, " + values.get("firstName") + "! Your account is ready.";
+					try (PreparedStatement idQuery = conn.prepareStatement("SELECT customerId FROM customer WHERE userid = ?")) {
+						idQuery.setString(1, userid);
+						ResultSet idRs = idQuery.executeQuery();
+						idRs.next();
+						sendEmail(Template.EMAIL_VERIFICATION, idRs.getInt(1), siteUrl(request), conn);   // email.jsp
+						session.setAttribute("verifyMessage", new String[] {"success", welcome});
+					} catch (EmailException | SQLException e) {
+						System.err.println("Verification email for new customer " + userid + " not sent: "
+								+ (e instanceof EmailException ? e.getCause() : e));
+						session.setAttribute("verifyMessage", new String[] {"error", welcome + " We couldn't email your verification code: "
+								+ (e instanceof EmailException ? e.getMessage() : "a database error stopped it.") + " You can send it again below."});
 					}
-					response.sendRedirect(returnTo);
+					response.sendRedirect("verifyEmail.jsp");
 					return;
 				}
 			} catch (SQLException e) {

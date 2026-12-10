@@ -58,12 +58,15 @@
 						sql.append(i == 0 ? "" : ", ").append(PROFILE_FIELDS[i].name).append(" = ?");
 					if (changePassword)
 						sql.append(", password = ?");
+					// A new email address needs verifying again (verifyEmail.jsp). The right side reads the old email.
+					sql.append(", emailVerified = CASE WHEN email = ? THEN emailVerified ELSE 0 END");
 					sql.append(" WHERE userid = ?");
 
 					PreparedStatement update = conn.prepareStatement(sql.toString());
 					int p = setProfileParams(update, 1, values);   // blank optional fields are stored as NULL
 					if (changePassword)
 						update.setString(p++, newPassword);
+					update.setString(p++, values.get("email"));
 					update.setString(p, userName);
 
 					if (update.executeUpdate() > 0) {

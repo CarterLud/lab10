@@ -14,7 +14,7 @@
 		navSection = "cart";
 	else if (navPath.equals("/listorder.jsp"))
 		navSection = "orders";
-	else if (navPath.equals("/customer.jsp") || navPath.equals("/editCustomer.jsp"))
+	else if (navPath.equals("/customer.jsp") || navPath.equals("/editCustomer.jsp") || navPath.equals("/verifyEmail.jsp"))
 		navSection = "account";
 	else if (navPath.equals("/admin.jsp") || navPath.equals("/ship.jsp") || navPath.equals("/loaddata.jsp")
 			|| navPath.equals("/reports.jsp") || navPath.equals("/adminProducts.jsp") || navPath.equals("/editProduct.jsp")

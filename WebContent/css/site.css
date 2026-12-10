@@ -215,6 +215,9 @@ h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
 .badge-success { background: var(--primary-soft); color: #14532d; }
 .badge-danger { background: var(--danger-soft); color: #8f1d17; }
 .badge-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.details dd .badge { margin-left: 8px; vertical-align: 1px; }
+a.badge { text-decoration: none; }
+a.badge:hover { text-decoration: underline; }
 
 .back { margin-top: 28px; }
 .back a {
@@ -443,6 +446,17 @@ h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
 .auth-switch { margin: 20px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 .auth-switch a { font-weight: 600; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
+/* A label with a link at the other end of the line, e.g. "Forgot password?" on login.jsp */
+.label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.label-row label { margin-bottom: 0; }
+.label-row a { font-size: 13px; font-weight: 600; text-decoration: none; }
+.label-row a:hover { text-decoration: underline; }
+/* A one-time code: big, spaced digits */
+.code-input { font-size: 22px !important; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.auth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 20px 0 0; font-size: 14px; }
+.auth-actions form { display: inline; }
+.link-button { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
 .brand-mark-lg { width: 48px; height: 48px; border-radius: 14px; }
 
 /* ---------- Shop ---------- */
